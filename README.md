@@ -178,7 +178,7 @@ fix split seed 5 and vary model seeds (42, 7, 123).
 | `kaggle-factorial-v1` | two-seed factorial cells (seeds 42, 7) |
 | `factorial-kshot-v1` | three-seed factorial (12 runs), label-budget probe, manuscript figures |
 | `sgpl-rerun-v1` | SGPL (ESWA 2025) re-run under the released protocol, three seeds |
-
+| tab12-multiseed-v1 | component ablation over three model seeds (16 runs, three zip parts) |
 ## Reproducibility notes
 
 - The spatially independent block-split generator is deterministic given the
