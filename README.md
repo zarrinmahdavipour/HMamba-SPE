@@ -1,4 +1,4 @@
-# DGM-HMamba
+# HMamba-SPE
 
 **Hierarchical dual-path Mamba with semantically anchored prototype evolution for
 cross-domain hyperspectral image classification under episodic meta-learning**
@@ -7,7 +7,7 @@ cross-domain hyperspectral image classification under episodic meta-learning**
 
 ## Overview
 
-DGM-HMamba is a framework for cross-domain hyperspectral image classification
+HMamba-SPE is a framework for cross-domain hyperspectral image classification
 (HISC) under an episodic meta-learning protocol. It combines three components:
 
 1. **HDPM** — a hierarchical dual-path Mamba encoder that runs parallel spectral
@@ -83,7 +83,7 @@ meta-test region (`sgpl-rerun-v1` and the DCFSL/Gia-CFSL/MiM re-run logs).
 | --- | --- | --- | --- |
 | Gia-CFSL (single run) | 88.26 | — | — |
 | DCFSL (single run) | 85.90 | 89.48 | 0.819 |
-| **DGM-HMamba (ours)** | **82.83** (79.51–88.34) | 87.3 | — |
+| **HMamba-SPE (ours)** | **82.83** (79.51–88.34) | 87.3 | — |
 | SGPL (three seeds) | 68.78 (65.97–71.77) | 64.06 | 0.600 |
 | DCFSL, native 5-shot (45 px) | 63.03 | 71.06 | 0.531 |
 | MiM, single-scene (3,921 px) | 76.97 | 87.04 | 0.714 |
@@ -95,7 +95,7 @@ the labeled meta-train pool, not the episode learner.
 ## Repository structure
 
 ```javascript
-DGM-HMamba/
+HMamba-SPE/
 ├── scripts/
 │   └── demo_real.py          # single entry point: train + evaluate + map
 ├── data/                     # scenes (see Datasets below)
@@ -114,8 +114,8 @@ leakage checks (`windows_disjoint`, `leakage`).
 PyTorch 2.x image), `numpy`, `scipy`, `h5py`, `scikit-learn`, `matplotlib`.
 
 ```bash
-git clone https://github.com/zarrinmahdavipour/DGM-HMamba.git
-cd DGM-HMamba
+git clone https://github.com/zarrinmahdavipour/HMamba-SPE.git
+cd HMamba-SPE
 pip install torch numpy scipy h5py scikit-learn matplotlib
 ```
 
