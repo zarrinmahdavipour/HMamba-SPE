@@ -59,6 +59,15 @@ Paired per-seed differences (Full - none) on IP->PU: +4.8, +5.0, -2.0. The mean
 favors the full configuration but the attribution is **not settled**; the
 factorial is reported as diagnostic evidence (see the paper, Section 4.7).
 
+Reproducing individual cells (all cells: `--preset verified --seed {42,7,123}`):
+
+```bash
+# none (both off): omit --class-embeddings entirely
+# C1 (L_sem only):  --class-embeddings class_embeddings/glove.json --anchor-init none
+# C2 (anchors only): --class-embeddings class_embeddings/glove.json --lambda-sem 0
+# Full:             --class-embeddings class_embeddings/glove.json
+```
+
 ### Label-budget probe (`factorial-kshot-v1`)
 
 How much target supervision is needed? (IP->PU, seeds 42/123, identical test
@@ -96,13 +105,20 @@ the labeled meta-train pool, not the episode learner.
 
 ```javascript
 HMamba-SPE/
+├── dgm_hmamba/               # core model package (HDPM encoder, DSSPE, losses)
 ├── scripts/
 │   └── demo_real.py          # single entry point: train + evaluate + map
+├── class_embeddings/         # GloVe class-name embeddings per scene
 ├── data/                     # scenes (see Datasets below)
-├── runs/                     # per-run outputs: demo_summary.json, split.json,
-│                             # demo_maps.png, demo_curves.png, model_final.pt
-└── ...
+├── splits/                   # recorded controlled splits (+ fingerprints)
+├── results/verified_ip2pu/   # per-run artifacts of the verified protocol
+├── tests/                    # unit tests
+└── runs/                     # per-run outputs: demo_summary.json, split.json,
+                              # demo_maps.png, demo_curves.png, model_final.pt
 ```
+
+(The package directory retains the working name `dgm_hmamba`; it is the HMamba-SPE
+model.)
 
 Every run writes a `demo_summary.json` (episodic + full-scene metrics) and a
 `split.json` containing the split fingerprint, pool sizes, class counts, and
@@ -149,8 +165,35 @@ python scripts/demo_real.py \
 
 Relevant options: `--grad-checkpoint` (memory), `--map-batch 128`,
 `--anchor-init {glove,none,feature}`, `--class-embeddings` (enables `L_sem` and
-the anchor term together), `--lambda-sem`, `--stage2-steps`,
-`--support-free`, `--split-only` (write the split without training).
+the anchor term together; see the factorial section above for per-cell flags),
+`--lambda-sem`, `--stage2-steps`, `--support-free`, `--split-only` (write the
+split without training).
+
+### Feature-level domain adversarial alignment (`--align-features`)
+
+```bash
+python scripts/demo_real.py \
+    --data-root data \
+    --source indian_pines --target pavia_u \
+    --preset verified --seed 42 \
+    --class-embeddings class_embeddings/glove.json \
+    --align-features \
+    --output-dir runs/ip2pu_s42_align
+```
+
+`--align-features` activates feature-level DANN during Stage 1 (a domain
+discriminator on the pooled encoder features with a gradient-reversal layer)
+and reports `align_features` (including `mean L_adv over last 20% of Stage 1`)
+in `demo_summary.json`.
+
+**It requires the symmetric-GRL fix in `fix_grl.py`.** The original
+implementation reversed gradients only on the source branch, which
+*anti-aligns* the target features; `fix_grl.py` patches
+`scripts/demo_real.py` to apply the reversal to both branches. Results in the
+paper (Appendix D, Table featadv) use the fixed code. In our controlled
+experiments feature-level alignment never improved over the released
+configuration and in several settings destabilised training; we release the
+flag for full reproducibility.
 
 Outputs per run: `demo_summary.json`, `split.json` (+ fingerprint),
 `split_coords.npz` (per-pool pixel coordinates), `demo_maps.png`,
@@ -178,7 +221,13 @@ fix split seed 5 and vary model seeds (42, 7, 123).
 | `kaggle-factorial-v1` | two-seed factorial cells (seeds 42, 7) |
 | `factorial-kshot-v1` | three-seed factorial (12 runs), label-budget probe, manuscript figures |
 | `sgpl-rerun-v1` | SGPL (ESWA 2025) re-run under the released protocol, three seeds |
-| tab12-multiseed-v1 | component ablation over three model seeds (16 runs, three zip parts) |
+| `tab12-multiseed-v1` | component ablation over three model seeds (16 runs, three zip parts) |
+| `batch3-sup-shuf-v1` | supervised fine-tuning + support-shuffle controls (batch 3) |
+| `batch4-align-v2` | feature-level DANN alignment experiments, symmetric-GRL fixed code (Appendix D) |
+
+(Remaining earlier development tags are kept for provenance; see the Releases
+page.)
+
 ## Reproducibility notes
 
 - The spatially independent block-split generator is deterministic given the
@@ -212,4 +261,4 @@ above.
 
 ## License
 
-[MIT]
+[MIT](LICENSE)
